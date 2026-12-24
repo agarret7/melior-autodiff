@@ -2,7 +2,7 @@ use std::{cell::RefCell, rc::Rc};
 
 use melior::ir::Module;
 use melior::pass::PassManager;
-use melior_autodiff::{pass, utility::create_context};
+use melior_enzyme::{pass, utility::create_context};
 
 mod common;
 use common::{approx, compile, compile_with_descriptors, lookup};

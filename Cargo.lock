@@ -277,6 +277,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b5320ae4c3782150d900b79807611a59a99fc9a1d61d686faafc24b93fc8d7ca"
 
 [[package]]
+name = "enzyme-mlir-sys"
+version = "0.0.1"
+dependencies = [
+ "bindgen",
+ "mlir-sys",
+]
+
+[[package]]
 name = "fastrand"
 version = "2.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -411,11 +419,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "melior-autodiff"
+name = "melior-enzyme"
 version = "0.0.1"
 dependencies = [
- "bindgen",
  "criterion",
+ "enzyme-mlir-sys",
  "melior",
  "mlir-sys",
 ]

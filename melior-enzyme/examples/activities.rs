@@ -17,7 +17,7 @@
 mod common;
 
 use melior::{ir::Module, pass::PassManager};
-use melior_autodiff::{
+use melior_enzyme::{
     Activity,
     pass::{self, DerivativeMode},
     utility::create_context,

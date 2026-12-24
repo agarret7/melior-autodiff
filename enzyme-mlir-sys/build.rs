@@ -23,15 +23,12 @@ fn main() {
     let manifest = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap());
     let enzyme_src = manifest.join("enzyme/enzyme");
     let llvm_prefix = llvm_prefix();
-    // The FileCheck tests run the FileCheck from this LLVM.
-    println!("cargo:rustc-env=LLVM_PREFIX={}", llvm_prefix.display());
+    // Dependents' build scripts read `cargo:KEY` metadata as `DEP_MLIRCAPIENZYME_KEY`.
+    println!("cargo:llvm_prefix={}", llvm_prefix.display());
 
-    // `ods::enzyme` generates the dialect's ops from its TableGen definitions here.
+    // Enzyme's dialect, as TableGen definitions, for dependents that generate bindings from it.
     let enzyme_dialect = enzyme_src.join("Enzyme/MLIR/Dialect");
-    println!(
-        "cargo:rustc-env=ENZYME_DIALECT_DIR={}",
-        enzyme_dialect.display()
-    );
+    println!("cargo:dialect_dir={}", enzyme_dialect.display());
     for td in ["EnzymeOps.td", "Dialect.td", "EnzymeEnums.td"] {
         println!(
             "cargo:rerun-if-changed={}",
@@ -51,8 +48,8 @@ fn main() {
     list_pass_constructors(&enzyme_build);
 }
 
-/// Passes the tests every pass constructor Enzyme generates, as `ENZYME_PASS_CONSTRUCTORS`, so they
-/// can check that each one is wrapped.
+/// Lists every pass constructor Enzyme generates, as `pass_constructors` metadata, so dependents can
+/// check that each one is wrapped.
 fn list_pass_constructors(enzyme_build: &Path) {
     let header = enzyme_build.join("Enzyme/MLIR/Passes/Passes.capi.h.inc");
     let header = std::fs::read_to_string(&header)
@@ -62,10 +59,7 @@ fn list_pass_constructors(enzyme_build: &Path) {
         .filter_map(|word| word.strip_suffix("(void);"))
         .filter(|name| name.starts_with("mlirCreateEnzyme"))
         .collect();
-    println!(
-        "cargo:rustc-env=ENZYME_PASS_CONSTRUCTORS={}",
-        constructors.join(",")
-    );
+    println!("cargo:pass_constructors={}", constructors.join(","));
 }
 
 /// The LLVM install to build against: `MLIR_SYS_230_PREFIX`, or else the one whose `llvm-config`

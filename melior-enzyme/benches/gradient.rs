@@ -3,7 +3,7 @@ use std::hint::black_box;
 use criterion::{Criterion, criterion_group, criterion_main};
 use melior::pass::PassManager;
 use melior::{ExecutionEngine, ir::Module};
-use melior_autodiff::utility::create_context;
+use melior_enzyme::utility::create_context;
 
 #[path = "../tests/common/mod.rs"]
 mod common;

@@ -1,4 +1,4 @@
-# melior-autodiff
+# melior-enzyme
 
 [![CI](https://github.com/agarret7/melior-autodiff/actions/workflows/ci.yml/badge.svg)](https://github.com/agarret7/melior-autodiff/actions/workflows/ci.yml)
 
@@ -15,7 +15,7 @@ use melior::{
     ir::Module,
     pass::{transform::create_canonicalizer_pass, PassManager},
 };
-use melior_autodiff::{
+use melior_enzyme::{
     pass::{self, DerivativeMode},
     utility::create_context,
     Activity,
@@ -77,7 +77,7 @@ simplify the generated program. Enzyme's
 [calling convention](https://enzyme.mit.edu/getting_started/CallingConvention/) documents activities
 in full, for its LLVM interface, where an `Active` argument is marked `enzyme_out`.
 
-The [`examples/`](examples) are a good place to start; each JIT-runs a derivative and checks it.
+The [`examples/`](melior-enzyme/examples) are a good place to start; each JIT-runs a derivative and checks it.
 `activities` shows how each activity variant shapes a derivative's signature, `gradients` builds
 gradient programs from Rust, `jvp` and `vjp` apply forward and reverse mode to arrays, and
 `expression` compiles a Rust expression tree to MLIR at runtime and differentiates it. Run one with
@@ -87,10 +87,10 @@ gradient programs from Rust, `jvp` and `vjp` apply forward and reverse mode to a
 
 | Module | |
 |---|---|
-| `melior_autodiff` | The Enzyme dialect: `dialect_handle()`, a melior `DialectHandle`; `autodiff` and `fwddiff`, taking a function name and `&[Activity]`; `batch`, taking a function name and a batch shape; and `activity_attribute` / `activity_array_attribute` |
-| `melior_autodiff::ods` | Every Enzyme op, generated from its TableGen definition the way melior generates upstream dialects: builders, typed ops and accessors. It follows Enzyme's op definitions, so it changes when they do. |
-| `melior_autodiff::pass` | `add_enzyme_lowering`, which generates the derivatives and lowers Enzyme's ops to upstream MLIR, leaving the rest of the pipeline to you. Reverse mode through `cf` block arguments currently gives wrong gradients; the ignored tests list Enzyme's other known gaps. `create_differentiate_pass`, which replaces each `enzyme.autodiff` and `enzyme.fwddiff` with a call to the derivative it generates. `add_differentiate_wrapper_pass` (with `DerivativeMode`) generates the derivative of a named function instead. The rest of Enzyme's passes are `create_*_pass`, one per pass, with its default options. Enzyme has no pass yet for `enzyme.broadcast`, so `add_enzyme_lowering` lowers it with a pass internal to this crate. |
-| `melior_autodiff::utility` | `create_context()`, a context with every upstream dialect and Enzyme's; `register_dialect_extensions` for building your own registry; and `register_passes()`, so a textual pipeline can name any Enzyme pass (`enzyme`, `simplify-memref-cache`, ...) |
+| `melior_enzyme` | The Enzyme dialect: `dialect_handle()`, a melior `DialectHandle`; `autodiff` and `fwddiff`, taking a function name and `&[Activity]`; `batch`, taking a function name and a batch shape; and `activity_attribute` / `activity_array_attribute` |
+| `melior_enzyme::ods` | Every Enzyme op, generated from its TableGen definition the way melior generates upstream dialects: builders, typed ops and accessors. It follows Enzyme's op definitions, so it changes when they do. |
+| `melior_enzyme::pass` | `add_enzyme_lowering`, which generates the derivatives and lowers Enzyme's ops to upstream MLIR, leaving the rest of the pipeline to you. Reverse mode through `cf` block arguments currently gives wrong gradients; the ignored tests list Enzyme's other known gaps. `create_differentiate_pass`, which replaces each `enzyme.autodiff` and `enzyme.fwddiff` with a call to the derivative it generates. `add_differentiate_wrapper_pass` (with `DerivativeMode`) generates the derivative of a named function instead. The rest of Enzyme's passes are `create_*_pass`, one per pass, with its default options. Enzyme has no pass yet for `enzyme.broadcast`, so `add_enzyme_lowering` lowers it with a pass internal to this crate. |
+| `melior_enzyme::utility` | `create_context()`, a context with every upstream dialect and Enzyme's; `register_dialect_extensions` for building your own registry; and `register_passes()`, so a textual pipeline can name any Enzyme pass (`enzyme`, `simplify-memref-cache`, ...) |
 
 ## Build
 
@@ -110,8 +110,9 @@ Or from Homebrew, as melior's README suggests:
 brew install llvm@23 cmake
 ```
 
-Enzyme is a submodule, and the build script builds the part this crate needs, Enzyme's MLIR C API,
-against your LLVM 23 the first time you build (a few minutes). The submodule tracks Enzyme's upstream
+The raw bindings live in a separate crate, [`enzyme-mlir-sys`](enzyme-mlir-sys), which vendors Enzyme
+as a submodule and builds the part this crate needs, Enzyme's MLIR C API, against your LLVM 23 the
+first time you build (a few minutes). The submodule tracks Enzyme's upstream
 `main` plus one small commit (the `llvm23` branch) that keeps it building against LLVM 23. Upstream
 targets LLVM 24, and this crate will follow once `mlir-sys` supports LLVM 24.
 
@@ -154,7 +155,8 @@ To use an Enzyme you build yourself instead, for example to work on Enzyme, set 
 to its build directory. It needs only the `MLIRCAPIEnzyme` and `MLIRLLVMExt` targets:
 
 ```sh
-cmake -S enzyme/enzyme -B enzyme/build -DLLVM_DIR=$(llvm-config --cmakedir) -DENZYME_MLIR=ON \
-  -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
-cmake --build enzyme/build --target MLIRCAPIEnzyme MLIRLLVMExt --parallel 4
+cmake -S enzyme-mlir-sys/enzyme/enzyme -B enzyme-mlir-sys/enzyme/build \
+  -DLLVM_DIR=$(llvm-config --cmakedir) -DENZYME_MLIR=ON -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+cmake --build enzyme-mlir-sys/enzyme/build --target MLIRCAPIEnzyme MLIRLLVMExt --parallel 4
 ```

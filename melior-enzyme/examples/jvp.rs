@@ -19,7 +19,7 @@ use melior::{
     },
     pass::PassManager,
 };
-use melior_autodiff::{Activity, fwddiff, pass, utility::create_context};
+use melior_enzyme::{Activity, fwddiff, pass, utility::create_context};
 
 const SOURCE: &str = r#"
 module {

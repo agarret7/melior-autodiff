@@ -7,7 +7,7 @@ use melior::{
     },
     pass::{Pass, PassManager},
 };
-use melior_autodiff::{pass, utility::create_context};
+use melior_enzyme::{pass, utility::create_context};
 
 type CreatePass = fn() -> Pass;
 
@@ -141,7 +141,7 @@ fn every_generated_pass_is_wrapped() {
 // product of constants are inactive, and the sum with x is active.
 #[test]
 fn activity_analysis_annotates() {
-    melior_autodiff::utility::register_passes();
+    melior_enzyme::utility::register_passes();
     let ctx = create_context();
     let pm = PassManager::new(&ctx);
     melior::utility::parse_pass_pipeline(
@@ -187,7 +187,7 @@ fn activity_analysis_annotates() {
 // `register_passes` makes every pass nameable in a textual pipeline.
 #[test]
 fn passes_are_registered_by_name() {
-    melior_autodiff::utility::register_passes();
+    melior_enzyme::utility::register_passes();
     let ctx = create_context();
     let pm = PassManager::new(&ctx);
     melior::utility::parse_pass_pipeline(

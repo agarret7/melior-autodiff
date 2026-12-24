@@ -7,7 +7,7 @@ use melior::{
     pass::{PassManager, bufferization, conversion, linalg, memref, transform},
     utility::{parse_pass_pipeline, register_all_passes},
 };
-use melior_autodiff::{pass, utility::create_context};
+use melior_enzyme::{pass, utility::create_context};
 
 // Replaces the Enzyme ops, cleans up, and lowers tensors and `linalg` to loops: everything before
 // the final conversion to the LLVM dialect.

@@ -18,7 +18,7 @@ use melior::{
     ir::{BlockLike, Location, Module, Type, r#type::MemRefType},
     pass::PassManager,
 };
-use melior_autodiff::{Activity, autodiff, fwddiff, pass, utility::create_context};
+use melior_enzyme::{Activity, autodiff, fwddiff, pass, utility::create_context};
 
 const SOURCE: &str = r#"
 module {

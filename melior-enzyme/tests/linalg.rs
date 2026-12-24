@@ -1,6 +1,6 @@
 use melior::ir::Module;
 use melior::pass::PassManager;
-use melior_autodiff::{pass, utility::create_context};
+use melior_enzyme::{pass, utility::create_context};
 
 mod filecheck;
 use filecheck::filecheck;

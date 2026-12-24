@@ -1,9 +1,7 @@
 //! Melior-facing support for Enzyme's MLIR C API.
 //!
-//! This is not an extension of Enzyme itself. It is a small Rust/Melior
-//! integration layer: bindgen still generates the raw ABI declarations into
-//! Cargo's `OUT_DIR`, while this module exposes the intentional surface callers
-//! should use from Rust.
+//! This is not an extension of Enzyme itself. It is a small Rust/Melior integration layer over the
+//! raw bindings in `enzyme-mlir-sys`, exposing the surface callers should use from Rust.
 
 use melior::{
     Context,
@@ -20,7 +18,7 @@ use melior::{
 
 // Runs the README's examples as doctests, so they keep compiling.
 #[cfg(doctest)]
-#[doc = include_str!("../README.md")]
+#[doc = include_str!("../../README.md")]
 struct ReadmeDoctests;
 
 mod lower;
@@ -28,17 +26,7 @@ pub mod ods;
 pub mod pass;
 pub mod utility;
 
-mod sys {
-    #![allow(
-        non_upper_case_globals,
-        non_camel_case_types,
-        non_snake_case,
-        dead_code,
-        unused_imports
-    )]
-
-    include!(concat!(env!("OUT_DIR"), "/enzyme_bindings.rs"));
-}
+use enzyme_mlir_sys as sys;
 
 /// The Enzyme dialect, to insert into a `DialectRegistry` or load into a `Context`.
 pub fn dialect_handle() -> DialectHandle {

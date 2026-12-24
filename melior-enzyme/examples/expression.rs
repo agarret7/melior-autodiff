@@ -21,7 +21,7 @@ use melior::{
     },
     pass::PassManager,
 };
-use melior_autodiff::{Activity, autodiff, pass, utility::create_context};
+use melior_enzyme::{Activity, autodiff, pass, utility::create_context};
 
 /// An expression in the variables x₀, x₁, ...
 enum Expr {

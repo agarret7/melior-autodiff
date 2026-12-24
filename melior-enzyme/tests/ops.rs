@@ -7,7 +7,7 @@ use melior::ir::{
     r#type::FunctionType,
 };
 use melior::pass::PassManager;
-use melior_autodiff::{
+use melior_enzyme::{
     Activity, activity_array_attribute, autodiff, batch, fwddiff, ods, pass,
     utility::create_context,
 };
