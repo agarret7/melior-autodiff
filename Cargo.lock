@@ -403,8 +403,8 @@ checksum = "953f07c43838f8e6f9758cab68bf5bed85465e7587ebe0b823f1bcd81978ad3a"
 
 [[package]]
 name = "melior"
-version = "0.30.3"
-source = "git+https://github.com/mlir-rs/melior?branch=main#06e799670a65579187ffda73c7d30a7b1ec75b1b"
+version = "0.30.6"
+source = "git+https://github.com/mlir-rs/melior?branch=main#fc74497c055d177c8a23aeda1d8173def51a9b7c"
 dependencies = [
  "melior-macro",
  "mlir-sys",
@@ -423,8 +423,8 @@ dependencies = [
 
 [[package]]
 name = "melior-macro"
-version = "0.30.3"
-source = "git+https://github.com/mlir-rs/melior?branch=main#06e799670a65579187ffda73c7d30a7b1ec75b1b"
+version = "0.30.6"
+source = "git+https://github.com/mlir-rs/melior?branch=main#fc74497c055d177c8a23aeda1d8173def51a9b7c"
 dependencies = [
  "comrak",
  "convert_case",
